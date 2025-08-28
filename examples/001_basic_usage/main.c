@@ -39,6 +39,10 @@ int main()
         // Append sized buffer
         arena_sb_append_buf(&a, &sb, name, sizeof(name));
 
+        // Append using format strings
+        arena_sb_append_format(&a, &sb, "\n%d", 5);
+        arena_sb_append_format(&a, &sb, " %s", "foo");
+
         // Append '\0' to make the built string NULL-terminated
         arena_sb_append_null(&a, &sb);
 
