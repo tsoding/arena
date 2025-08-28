@@ -141,6 +141,7 @@ void arena_trim(Arena *a);
 // use it a NULL-terminated C string
 #define arena_sb_append_null(a, sb) arena_da_append(a, sb, 0)
 
+#ifndef ARENA_NOSTDIO
 // Append a formatted string to a string builder using a va_list.
 // The terminating NULL character is NOT included in the builder.
 // So that you can use it repeatedly without having annoying zeros in between.
@@ -183,6 +184,7 @@ void arena_trim(Arena *a);
         snprintf((sb)->items + (sb)->count, n+1, format, __VA_ARGS__);  \
         (sb)->count += n;                                               \
     } while(0)
+#endif // ARENA_NOSTDIO
 
 #endif // ARENA_H_
 
