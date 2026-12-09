@@ -62,6 +62,17 @@ typedef struct  {
     size_t count;
 } Arena_Mark;
 
+typedef struct {
+    size_t region_count;
+    size_t capacity;
+    size_t used;
+    size_t available;
+    size_t metadata;
+    size_t total;
+} Arena_Stats;
+
+
+
 #ifndef ARENA_REGION_DEFAULT_CAPACITY
 #define ARENA_REGION_DEFAULT_CAPACITY (8*1024)
 #endif // ARENA_REGION_DEFAULT_CAPACITY
@@ -80,6 +91,7 @@ char *arena_vsprintf(Arena *a, const char *format, va_list args);
 #endif // ARENA_NOSTDIO
 
 Arena_Mark arena_snapshot(Arena *a);
+Arena_Stats arena_stats(Arena *a);
 void arena_reset(Arena *a);
 void arena_rewind(Arena *a, Arena_Mark m);
 void arena_free(Arena *a);
@@ -447,5 +459,22 @@ void arena_trim(Arena *a){
     }
     a->end->next = NULL;
 }
+
+Arena_Stats arena_stats(Arena *a){
+    Arena_Stats stats = {0};
+    for (Region *r = a->begin; r != NULL; r = r->next) {
+        stats.region_count++;
+        stats.capacity += r->capacity * sizeof(uintptr_t);
+        stats.used += r->count * sizeof(uintptr_t);
+        stats.metadata += sizeof(Region);
+    }
+    ARENA_ASSERT(stats.used <= stats.capacity);
+
+    stats.available = stats.capacity - stats.used;
+    stats.total = stats.capacity + stats.metadata;
+    return stats;
+}
+
+
 
 #endif // ARENA_IMPLEMENTATION
